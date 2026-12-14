@@ -591,13 +591,13 @@ Bluetooth uses Dot Inc.'s SDK 3.0.3 in `engine/web/core/pad/vendor/`, which is i
 
 ### Camera hand tracking
 
-The Dot Pad raises pins and sends button input. A camera uses four ArUco markers to calibrate the 60×40 dot area and MediaPipe to map the tip of the right index finger to the game pointer.
+The Dot Pad raises pins and sends button input. A camera uses four ArUco markers to calibrate the 60×40 dot area and MediaPipe to map the index fingertip to the game pointer.
 
 1. On Windows or Linux, open the combined launcher. Mount the camera above the pad, close to vertical, with all four markers visible.
-2. At http://127.0.0.1:8766, start the camera, wait for marker calibration, then use **실제 배열 지정** (Set active dot area) to mark its four corners. You can also choose the camera in the game's **Physical pad and hand tracking → Tracking camera** menu. The selection is saved for the next launch.
+2. At http://127.0.0.1:8766, start the camera, wait for marker calibration, then use **실제 배열 지정** (Set active dot area) to mark its four corners. Use **추적 손** (Tracked hand) to switch between right and left. You can also choose the camera in the game's **Physical pad and hand tracking → Tracking camera** menu. The camera selection is saved for the next launch.
 3. The game tries to connect to `ws://127.0.0.1:8765` once camera frames are available. Use **Connect hand tracking** if needed. Pointing with just the index finger enables the same detail mode as Shift. To select, press F4 or Space, or use the on-screen **Press** button.
 
-The game stops using coordinates when tracking is lost or the finger leaves the active area. The camera estimates position and pose. Selection requires a separate button input. See the guides for marker placement, webcams and phone cameras. [Hand input backend](hand-input-backend/README.md) · [Windows/Linux launcher guide (Korean)](launcher/WINDOWS_GUIDE_KO.md)
+The pointer briefly holds its last position if the fingertip disappears, then stops receiving coordinates if tracking is lost. The camera estimates position and pose. Selection requires a separate button input. See the guides for marker placement, webcams and phone cameras. [Hand input backend](hand-input-backend/README.md) · [Windows/Linux launcher guide (Korean)](launcher/WINDOWS_GUIDE_KO.md)
 
 ### Visual Companion and images
 
