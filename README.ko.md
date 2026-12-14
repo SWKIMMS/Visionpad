@@ -13,8 +13,11 @@
 - [조작](#조작)
 - [기능과 플레이 방법](#기능과-플레이-방법)
 - [촉각 디자인 규칙](#촉각-디자인-규칙)
+- [세부 그래픽 변경](#세부-그래픽-변경)
+- [유저테스트](#유저테스트)
 - [폴더](#폴더)
 - [시스템과 설정](#시스템-구성)
+- [카메라 손 인식](#카메라-손-인식)
 - [향후 개발과 평가](#향후-개발과-평가)
 - [기능 추가](#기능-추가)
 - [테스트](#테스트)
@@ -46,9 +49,11 @@ python engine/tools/prepare_speech.py --download
 
 `python engine/launcher/check_setup.py --synthesize`는 게임을 시작하지 않고 패키지·파일·소리·음성을 점검한다. 설정 파일은 편집기가 BOM을 붙여 저장해도 UTF-8로 읽으며, Windows 실행 파일은 Python을 UTF-8 모드로 실행하므로 한국어(cp949) 코드 페이지와 상관없이 동작한다.
 
+macOS에서 게임을 실행하려면 최초 한 번 `install-mac.command`를 연다. 위의 수동 설치 절차도 사용할 수 있다.
+
 ## 실행
 
-**START_WINDOWS.bat** 또는 **START_LINUX.sh**(http://127.0.0.1:8003)를 열거나 `python engine/launcher/launch_game.py --prepare-demo`(포트 8000)를 실행한다. 실행기는 설치 상태를 확인하고, 게임 서버를 새로 시작하거나 이미 켜진 서버를 재사용하며, 시연 음성을 준비하고 브라우저를 연다. 플레이하는 동안 실행 창을 열어 둔다.
+Windows와 Linux에서는 **START_WINDOWS.bat** 또는 **START_LINUX.sh**(http://127.0.0.1:8003)를 열어 게임과 손 추적을 함께 실행한다. macOS에서는 게임용 **start-mac.command**(http://127.0.0.1:8000)를 연다. 수동으로 게임만 띄우려면 `python engine/launcher/launch_game.py --prepare-demo`를 실행한다. 실행기는 설치를 확인하고, 서버를 시작하거나 재사용하며, 시연 음성을 준비하고 브라우저를 연다. 플레이하는 동안 실행 창을 열어 둔다.
 
 1. 게임 페이지를 클릭하거나 키를 눌러 오디오를 켠다.
 2. **Open visual display**를 눌러 시각화 창을 연다(팝업 허용).
@@ -94,7 +99,7 @@ python engine/tools/prepare_speech.py --download
 
 F2를 눌러 소지품을 확인한다. 화면 맨 위 줄에 탭 4개가 있다: 음식(첫 칸은 항상 골드), 씨앗·작물, 물고기·광물, 도구(교환권·금 도구 키트 같은 사용 아이템, 비료·사료·식물 영양제·반려동물 약 같은 특수 소모품, 도구, 나무·달걀·양털 같은 생산물). 선택된 탭은 아래가 열려 있고, 다른 탭을 고르면 그 탭의 첫 페이지로 간다. 탭 아래 두 줄에 한 페이지 최대 8개가 놓이고, 넘치면 같은 탭의 다음 페이지로 이어진다. 좌우 방향키(와 패드 아래 페이지 버튼)는 모든 탭의 페이지를 차례로 넘긴다. 수량 0인 아이템은 숨기고, 빈 탭은 비어 있다고 알려 준다. 음식은 선택해서 먹을 수 있다. 반려동물 교환권·돌봄 용품·금 도구 키트도 인벤토리에서 사용하며, 나머지 항목은 정보를 확인한다.
 
-모든 항목은 한 줄 사각형 프레임을 쓴다. 음식과 교환권·돌봄 용품·금 도구 키트 같은 사용 가능한 아이템은 내부 기호 없이 사각형 테두리를 두 겹으로 표시한다. 그 밖의 항목은 공통 기호 14개(씨앗, 작물, 물고기, 광물, 도구, 골드 등, [기호 목록](#기호-목록) 참고) 중 하나를 프레임 안에 표시하며, 기호와 프레임 사이에는 항상 내려간 핀 한 칸이 있다. 종류가 없는 항목은 프레임만 표시한다. 공통 격자를 사용해 위치를 일정하게 유지한다. 시각화 창은 모든 촉각 프레임을 그대로 복제하지 않고 이미지 카드와 수량을 표시한다. 테두리와 기호는 아이템 분류별로 한 표(`engine/items/__init__.py`의 `CATEGORY_STYLE`)에서 정한다(한 줄 테두리와 분류 기호, 음식과 사용 아이템은 기호 없는 이중 테두리). 아이템별로 덮어쓸 수 있으며, 반려동물 약·특별 사료·식물 영양제는 이중 테두리를 유지하려고 이를 사용한다.
+기본 인벤토리는 2행 4열의 격자 프레임으로 칸을 나눈다. 씨앗·물고기·도구 등은 분류별 공통 기호로 표시한다. 음식과 일부 사용 아이템은 중앙 기호를 비워 구분한다. 기호와 표시 규칙은 `engine/items/__init__.py`의 `CATEGORY_STYLE`에 정의한다. Visual Companion에서는 이미지 카드와 수량으로 같은 항목을 보여 준다. [기호 목록](#기호-목록)
 
 ### 집, 시간과 수면
 
@@ -477,6 +482,29 @@ F3를 0.8초 길게 누르면 새 파일에 저장한다. 누르고 있는 도�
 - 내려간 핀 한 칸(약 2.5 mm)으로 충분한가, 두 칸이 필요한가
 - 손가락이 핀을 누를 때 가는 외곽선이 얼마나 잘 유지되는가
 
+## 세부 그래픽 변경
+
+| 화면 | 변경 사항 |
+|---|---|
+| 집·마을·농장 | 집과 상점의 외곽선, 마을 도로, 출입구 화살표를 구분하고 서로 닿는 핀을 정리했다. 농장 출입구는 집의 출입구와 같은 높이로 맞추고 밭 폭을 줄였다. |
+| 인벤토리·메뉴 | F2 화면 위에 브라우저 형태의 분류 탭 네 개를 두고 아래에 더 높은 아이템 칸을 배치했다. 기본은 2행 4열 격자이며, 비교용 2행 3열과 여러 테두리·기호 크기는 설정으로 바꿀 수 있다. 메뉴 아이콘에도 기본 격자 프레임을 적용했다. |
+| 동물·털깎기 | 서 있는 고양이의 등에 홀로 올라오는 핀을 없앴다. 양털은 2×2 모자이크 무늬로 그리며 털깎기 화면의 올라온 핀을 줄였다. |
+| 하단 점자 줄 | USB와 Bluetooth 모두 하단 20셀을 점자 점 순서에 맞춰 출력한다. |
+
+도트 그림의 설계 근거와 앞선 수정은 [촉각 디자인 규칙](#촉각-디자인-규칙)을 참고한다.
+
+## 유저테스트
+
+`usertest/`는 게임과 별도로 촉각 화면을 비교하고 응답을 기록하는 도구다.
+
+| 폴더 | 평가 내용 |
+|---|---|
+| [`usertest1/`](usertest/usertest1/README.md) | 촉각 디자인 개선 전후의 집·마을·아이콘 비교, 척도 문항 및 아이콘 종류 수 세기 |
+| [`usertest2/`](usertest/usertest2/README.md) | 메뉴 위치와 가구 표현을 조합한 네 화면, 아이콘 테두리 세 종류, 미니게임 목표 인식·완료 시간·만족도 |
+| [`usertest3/`](usertest/usertest3/README.md) | 버전 라이브러리에서 장면 간 도로 연결, 인벤토리 테두리, 2행 4열과 2행 3열 배치를 비교한다. 세션 구성은 `usertest/usertest3/config.js`에 있다. |
+
+게임 가상환경을 준비한 뒤 저장소 루트에서 `python usertest/server.py`를 실행한다. Windows에서는 `usertest/start-compare.bat`도 사용할 수 있다. Chrome 또는 Edge에서 http://localhost:8013/ 을 열고 차수를 고른다. 참가자 ID를 입력하면 응답이 브라우저에 저장되며 **결과 CSV 저장**으로 내보낼 수 있다. 1·2차 기준 데이터는 `usertest-v1-v2-final` 태그에 보존하며 새 비교는 3차에 추가한다. [유저테스트 실행 안내](usertest/README.md)
+
 ## 폴더
 
 | 폴더 | 내용 |
@@ -484,6 +512,8 @@ F3를 0.8초 길게 누르면 새 파일에 저장한다. 누르고 있는 도�
 | `engine/` | 공통 코드: 서버, 엔진 핵심, Dot Pad 화면, 저장, 음성, 브라우저 재생기(오디오·키·패드), Visual Companion, 설정, 실행기·설치 로직, 카메라 추적, 개발 도구, 공통 테스트. [engine/README.md](engine/README.md) 참고(영어). |
 | `game/` | 기능마다 한 폴더(cook, cooking, farming, fishing, flowers, harvest, home, inventory, minimap, mining, npc, pasture, pets, research, roulette, seafood, shop, village). 각 폴더에 Python 코드, 브라우저 문구, 소리, 이미지, 테스트, README가 있다. [game/README.md](game/README.md) 참고(영어). |
 | `START_WINDOWS.bat`, `START_LINUX.sh` | `launcher/start.py`를 호출하는 얇은 실행 파일. |
+| `hand-input-backend/`, `launcher/` | 손 추적 서버, 카메라 보정·선택, 게임과의 연결, Windows/Linux 실행 안내. |
+| `usertest/` | 1~3차 촉각 평가 페이지, 기준 화면 버전, CSV 내보내기와 검사. |
 | `demo/` | 데모·테스트용 공통 세이브 `cheat_save.json`과 이를 Save 1에 넣는 실행 파일. [demo/README.md](demo/README.md) 참고. |
 | `.audio/`, `saves/` | 설치하고 플레이하면 생기며 저장소에 올리지 않는다: 음성 모델, 음성 캐시, 오디오 보고서와 저장 파일. 이전 버전의 음성과 캐시(`models/`, `.cache/`, `output/`)는 자동으로 `.audio/`로 옮겨진다. |
 
@@ -540,11 +570,20 @@ FastAPI 서버가 게임 상태를 보유하고 행동을 판정한다. 브라�
 | `engine/web/core/game-audio.js`, `game-speech.js` | 음악·효과음·입체음향과 서버 음성 재생 |
 | `engine/web/core/pad/hardware.mjs` | Web Serial USB 출력·패드 버튼·손 추적 WebSocket 연결 |
 | `engine/web/core/pad/bluetooth-pad.mjs` | Dot Inc. SDK를 통한 Bluetooth 연결 |
-| `engine/tracking/` | 카메라 인식·보정·WebSocket 서버 |
-
-패드는 도트를 올리고 버튼 입력을 보내며, 손가락 좌표를 직접 감지하지 않는다. 카메라가 MediaPipe와 ArUco 마커를 이용해 손끝을 패드 좌표로 변환한다. 추적용 `opencv-python`, `mediapipe`, `numpy`, `websockets`는 게임 의존성과 별도로 프로젝트 가상환경에 설치한다. `python engine/tracking/tracking_server.py` 또는 Windows용 `.bat`로 실행하며 `tracking_test.py`는 미리보기용이다. `engine/config/tracking.json`에서 설정하고 기본 WebSocket 포트는 8765다. 좌표만 보내는 입력원은 F4를 선택 버튼으로 사용할 수 있다.
+| `hand-input-backend/` | 통합 실행에서 쓰는 카메라 추적·보정 서버와 게임 연결 브리지 |
+| `engine/tracking/` | 별도로 실행할 수 있는 내장 추적 도구와 미리보기 |
 
 Bluetooth는 `engine/web/core/pad/vendor/`의 Dot Inc. SDK 3.0.3을 쓰며, 이 파일은 저장소에 들어 있다. 파일이 없거나 손상되면 설치 옵션 `--with-pad` 또는 `python engine/launcher/prepare_pad.py`로 다시 받는다. USB에는 해당 SDK가 필요 없다. 대상 컴퓨터의 브라우저 지원과 장치 권한을 확인한다. HTML은 파일로 직접 열지 않고 서버로 접속하며, 웹 수정 후에는 강력 새로고침하고 시각화 창도 다시 연다.
+
+### 카메라 손 인식
+
+닷패드는 도트를 출력하고 버튼 입력을 보낸다. 카메라는 네 개의 ArUco 마커로 60×40 배열의 위치를 보정하고 MediaPipe로 추적한 오른손 검지 끝을 게임 포인터로 변환한다.
+
+1. Windows 또는 Linux에서 통합 실행 파일을 열고, 패드 위를 수직에 가깝게 비추도록 카메라를 고정한다. 네 마커가 모두 보이게 한다.
+2. http://127.0.0.1:8766 에서 카메라를 켜고, 마커 보정 후 **실제 배열 지정**으로 활성 도트 영역의 네 모서리를 맞춘다. 카메라는 게임의 **Physical pad and hand tracking → Tracking camera**에서도 고를 수 있다. 선택은 다음 실행을 위해 저장한다.
+3. 게임은 카메라 영상이 들어오면 `ws://127.0.0.1:8765`에 자동 연결을 시도한다. 필요하면 **Connect hand tracking**을 누른다. 검지만 펴는 자세는 Shift와 같은 상세 설명 모드를 켜며, 선택은 F4·Space 또는 화면의 **Press**로 한다.
+
+게임은 도트 영역을 벗어나거나 추적을 잃으면 좌표 사용을 멈춘다. 손 인식은 검지의 위치와 자세를 추정하며 실제 접촉이나 클릭은 감지하지 않는다. 마커 배치, 웹캠과 휴대폰 연결 방법은 연결 안내에서 확인할 수 있다. [손 추적 백엔드](hand-input-backend/README.md) · [Windows/Linux 실행 안내](launcher/WINDOWS_GUIDE_KO.md)
 
 ### Visual Companion과 이미지
 

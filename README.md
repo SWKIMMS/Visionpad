@@ -13,8 +13,11 @@ A browser simulator supports mouse and keyboard. A USB or Bluetooth Dot Pad and 
 - [Controls](#controls)
 - [Gameplay guide](#playing-the-game)
 - [Tactile design rules](#tactile-design-rules)
+- [Graphic changes](#graphic-changes)
+- [User tests](#user-tests)
 - [Folders](#folders)
 - [System and configuration](#system-structure)
+- [Camera hand tracking](#camera-hand-tracking)
 - [Further development](#further-development-and-evaluation)
 - [Add a feature](#add-a-feature)
 - [Tests](#tests)
@@ -46,9 +49,11 @@ python engine/tools/prepare_speech.py --download
 
 `python engine/launcher/check_setup.py --synthesize` diagnoses packages, files, sounds and voices without starting a game. Settings files are read as UTF-8 whether or not an editor saved them with a byte-order mark, and the Windows scripts run Python in UTF-8 mode, so a Korean (cp949) Windows code page does not matter.
 
+On macOS, open `install-mac.command` once to set up the game. The manual installation steps above also work.
+
 ## Start
 
-Open **START_WINDOWS.bat** or **START_LINUX.sh** (http://127.0.0.1:8003), or run `python engine/launcher/launch_game.py --prepare-demo` (port 8000). The launcher checks the setup, starts or reuses the game server, prepares the demo voices and opens the browser. Keep its window open while playing.
+On Windows or Linux, open **START_WINDOWS.bat** or **START_LINUX.sh** (http://127.0.0.1:8003) to start the game and hand tracking together. On macOS, open **start-mac.command** (http://127.0.0.1:8000) to start the game. To start just the game manually, run `python engine/launcher/launch_game.py --prepare-demo`. The launcher checks the setup, starts or reuses the game server, prepares the demo voices and opens the browser. Keep its window open while playing.
 
 1. Click or press a key on the game page to enable audio.
 2. Select **Open visual display** for the companion window (allow pop-ups).
@@ -94,7 +99,7 @@ Moving to another map stops the previous place's speech. The location descriptio
 
 Press F2 to check belongings. The top row of the display holds four tabs: food (gold always first), seeds and crops, fish and minerals, and tools (usable items such as vouchers and gold tool kits, special supplies such as fertilizer, feed, plant nutrient and pet medicine, tools, and products: wood, egg, wool). The selected tab is open at the bottom; selecting another tab opens its first page. Below the tabs each page holds up to 8 entries in two rows of four, and a tab with more continues on its next page. Left and Right (and the page buttons under the pad) run through every page of every tab in order. Empty items are hidden; a tab with nothing in it says so. Select food to eat it. Adoption vouchers, care supplies and gold tool kits can also be used from inventory; other entries are for inspection.
 
-Every entry has a single-line rectangular frame. Usable items, including food, vouchers, care supplies and gold tool kits, have two nested rectangular outlines with no central symbol. Other entries carry one symbol from the shared 14-symbol vocabulary (seed, crop, fish, mineral, tool, gold and so on; see [Symbol vocabulary](#symbol-vocabulary)), always with a lowered pin between the symbol and its frame; an item without a category shows the frame alone. The shared grid keeps objects in predictable slots. The companion uses image cards and quantities, rather than reproducing every tactile frame. Frames and symbols are set per item category in one table, `CATEGORY_STYLE` in `engine/items/__init__.py` (single frame with the category symbol; food and usable items use the double frame with no symbol); an item can override it, as pet medicine, special feed and plant nutrient do to keep the double frame.
+The default inventory divides the items into a two-row, four-column lattice. Seeds, fish and tools use shared symbols by category. Food and some usable items leave the centre blank. `CATEGORY_STYLE` in `engine/items/__init__.py` defines the category symbols and display rules. The Visual Companion shows the same items as image cards with quantities. [Symbol vocabulary](#symbol-vocabulary)
 
 ### Home, time and sleep
 
@@ -491,6 +496,29 @@ No peer-reviewed study of icon or shape recognition on the Dot Pad itself was fo
 - whether one lowered pin (about 2.5 mm) is enough, or two are needed;
 - how well thin outlines hold up when a finger presses the pins down.
 
+## Graphic changes
+
+| Screen | Changes |
+|---|---|
+| Home, village and farm | Room and shop outlines, village roads and exit arrows have clearer gaps between them. Farm exits align with the home doorways, and the plots are narrower. |
+| Inventory and menus | F2 shows four browser-style tabs over taller item cells. The default is a two-row, four-column lattice. Settings also offer a two-row, three-column layout for comparison, other frames and different symbol sizes. Menu icon grids also use lattice frames by default. |
+| Animals and shearing | The standing cat's back no longer has a single raised pin sticking out. Wool uses a 2×2 mosaic with fewer raised pins on the shearing screen. |
+| Lower braille line | USB and Bluetooth both send the lower 20 cells in braille dot order. |
+
+See the [tactile design rules](#tactile-design-rules) for the design rationale and earlier revisions.
+
+## User tests
+
+The `usertest/` tools compare tactile screens and collect responses separately from the game.
+
+| Folder | Evaluation |
+|---|---|
+| [`usertest1/`](usertest/usertest1/README.md) | Home, village and icons before and after the tactile redesign, with rating questions and a count of distinct icon types. |
+| [`usertest2/`](usertest/usertest2/README.md) | Four combinations of menu position and furniture style, three icon frames, and minigame recognition, completion time and satisfaction. |
+| [`usertest3/`](usertest/usertest3/README.md) | A version library for comparing roads between scenes, inventory frames and the two-row layouts with four or three columns. `usertest/usertest3/config.js` defines the sessions. |
+
+Set up the game environment, then run `python usertest/server.py` from the repository root. On Windows you can also open `usertest/start-compare.bat`. Open http://localhost:8013/ in Chrome or Edge and select a test. Enter a participant ID to save responses in the browser and use **결과 CSV 저장** (Export results as CSV) to download them. The `usertest-v1-v2-final` tag preserves the first two rounds. Put new comparisons in user test 3. [User test instructions](usertest/README.md)
+
 ## Folders
 
 | Folder | What is in it |
@@ -498,6 +526,8 @@ No peer-reviewed study of icon or shape recognition on the Dot Pad itself was fo
 | `engine/` | Shared code: server, engine core, Dot Pad display, saves, speech, browser player (audio, keys, pad), Visual Companion, configuration, launcher and installer logic, camera tracking, dev tools and shared tests. See [engine/README.md](engine/README.md). |
 | `game/` | One folder per feature (cook, cooking, farming, fishing, flowers, harvest, home, inventory, minimap, mining, npc, pasture, pets, research, roulette, seafood, shop, village) with its Python code, browser texts, sounds, images, tests and README. See [game/README.md](game/README.md). |
 | `START_WINDOWS.bat`, `START_LINUX.sh` | Thin wrappers that call `launcher/start.py`. |
+| `hand-input-backend/`, `launcher/` | Hand tracking, camera setup and calibration, the game bridge and Windows/Linux launch instructions. |
+| `usertest/` | Evaluation pages for rounds 1–3, reference screen versions, CSV export and checks. |
 | `demo/` | Shared demo and test save `cheat_save.json` and the scripts that put it in Save 1. See [demo/README.md](demo/README.md). |
 | `.audio/`, `saves/` | Created when you install and play, not committed: voices, speech cache and audio reports; saved games. Voices and cache from older versions (`models/`, `.cache/`, `output/`) are moved into `.audio/` automatically. |
 
@@ -554,11 +584,20 @@ Features register with `engine/core/registry.py`; `game/__init__.py` selects the
 | `engine/web/core/game-audio.js`, `game-speech.js` | Effects/music/spatial playback and server speech playback |
 | `engine/web/core/pad/hardware.mjs` | USB Web Serial, pad buttons and tracking WebSocket client |
 | `engine/web/core/pad/bluetooth-pad.mjs` | Optional Dot Inc. Bluetooth SDK connection |
-| `engine/tracking/` | Camera tracking, calibration and WebSocket server |
-
-The pad raises dots and sends buttons; it does not itself sense fingertip coordinates. The camera uses MediaPipe and ArUco markers to map a fingertip to pad coordinates. Install `opencv-python`, `mediapipe`, `numpy` and `websockets` in the project environment for tracking; these are separate from the game requirements. Start `python engine/tracking/tracking_server.py` or its Windows `.bat`; `tracking_test.py` provides a preview. Configure it in `engine/config/tracking.json` (default WebSocket port 8765). A coordinate-only source can use F4 for selection.
+| `hand-input-backend/` | Camera tracking, calibration and the game bridge used by the combined launcher |
+| `engine/tracking/` | Built-in tracking and preview tools that can run separately |
 
 Bluetooth uses Dot Inc.'s SDK 3.0.3 in `engine/web/core/pad/vendor/`, which is included in the repository. `--with-pad` or `python engine/launcher/prepare_pad.py` restores it if the files are missing or damaged. USB does not require that SDK. Browser support and device permissions must be checked on the target computer. Serve HTML through the application, not as a local file. After web changes, hard-refresh and reopen the companion.
+
+### Camera hand tracking
+
+The Dot Pad raises pins and sends button input. A camera uses four ArUco markers to calibrate the 60×40 dot area and MediaPipe to map the tip of the right index finger to the game pointer.
+
+1. On Windows or Linux, open the combined launcher. Mount the camera above the pad, close to vertical, with all four markers visible.
+2. At http://127.0.0.1:8766, start the camera, wait for marker calibration, then use **실제 배열 지정** (Set active dot area) to mark its four corners. You can also choose the camera in the game's **Physical pad and hand tracking → Tracking camera** menu. The selection is saved for the next launch.
+3. The game tries to connect to `ws://127.0.0.1:8765` once camera frames are available. Use **Connect hand tracking** if needed. Pointing with just the index finger enables the same detail mode as Shift. To select, press F4 or Space, or use the on-screen **Press** button.
+
+The game stops using coordinates when tracking is lost or the finger leaves the active area. The camera estimates position and pose. Selection requires a separate button input. See the guides for marker placement, webcams and phone cameras. [Hand input backend](hand-input-backend/README.md) · [Windows/Linux launcher guide (Korean)](launcher/WINDOWS_GUIDE_KO.md)
 
 ### Visual Companion and images
 
